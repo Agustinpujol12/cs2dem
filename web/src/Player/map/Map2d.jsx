@@ -23,7 +23,6 @@ import deVertigo from "../../assets/overviews/de_vertigo.png";
 import deVertigoLower from "../../assets/overviews/de_vertigo_lower.png";
 import emptyMap from "../../assets/overviews/empty.png";
 
-// Map overview lookup
 const mapOverviews = {
   "de_ancient": deAncient,
   "de_ancient_night": deAncientNight,
@@ -103,7 +102,6 @@ class Map2d extends Component {
   onMessage(message) {
     switch (message.msgtype) {
       case 4:
-        console.log(message.init.mapname);
         this.setMapName(message.init.mapname);
         break;
       default:
@@ -112,8 +110,7 @@ class Map2d extends Component {
   }
 
   setMapName(name) {
-    const hasLower =
-      name === "de_nuke" || name === "de_train" || name === "de_vertigo";
+    const hasLower = name === "de_nuke" || name === "de_train" || name === "de_vertigo";
     this.setState({
       mapName: name,
       layer: "",
@@ -122,19 +119,15 @@ class Map2d extends Component {
   }
 
   removeNade(index) {
-    const newState = this.state.nadeExplosions;
+    const newState = [...this.state.nadeExplosions];
     newState[index] = null;
-    this.setState({
-      nadeExplosions: newState,
-    });
+    this.setState({ nadeExplosions: newState });
   }
 
   removeShot(index) {
-    const newState = this.state.shots;
+    const newState = [...this.state.shots];
     newState[index] = null;
-    this.setState({
-      shots: newState,
-    });
+    this.setState({ shots: newState });
   }
 
   toggleLayer() {
@@ -200,52 +193,31 @@ class Map2d extends Component {
       backgroundImage: `url(${mapImage})`,
       transform: `scale(${this.state.zoom}) translate(${this.state.panX}px, ${this.state.panY}px)`,
       transformOrigin: "center",
-      cursor:
-        this.state.zoom > 1
-          ? this.state.isDragging
-            ? "grabbing"
-            : "grab"
-          : "default",
+      /* ➡️ MEJORA ESTILO CS2 LENS: Mapa más oscuro y saturado para que el HUD resalte */
+      filter: "brightness(0.75) contrast(1.15) saturate(1.1)",
+      cursor: this.state.zoom > 1 ? (this.state.isDragging ? "grabbing" : "grab") : "default",
     };
-    const playerComponents = [];
-    if (this.state.players && this.state.players.length > 0) {
-      this.state.players.forEach((p) => {
-        playerComponents.push(<MapPlayer key={p.playerid} player={p} />);
-      });
-    }
+
+    const playerComponents = this.state.players?.map((p) => (
+      <MapPlayer key={p.playerid} player={p} />
+    )) || [];
+
     const shots = this.state.shots.map((s, i) => {
-      if (s === null) {
-        return null;
-      }
-      return (
-        <MapShot
-          key={i}
-          shot={s}
-          removeCallback={this.removeShot.bind(this)}
-          index={i}
-        />
-      );
+      if (s === null) return null;
+      return <MapShot key={i} shot={s} removeCallback={this.removeShot.bind(this)} index={i} />;
     });
-    const nadeComponents = [];
-    if (this.state.nades && this.state.nades.length > 0) {
-      this.state.nades.forEach((n) => {
-        nadeComponents.push(<MapNade key={n.id} nade={n} />);
-      });
-    }
+
+    const nadeComponents = this.state.nades?.map((n) => (
+      <MapNade key={n.id} nade={n} />
+    )) || [];
+
     const nadeExplosions = this.state.nadeExplosions.map((n, i) => {
       if (n != null && n.id) {
-        return (
-          <MapNade
-            key={n.id}
-            nade={n}
-            hide={true}
-            removeCallback={this.removeNade.bind(this)}
-            index={i}
-          />
-        );
+        return <MapNade key={n.id} nade={n} hide={true} removeCallback={this.removeNade.bind(this)} index={i} />;
       }
       return null;
     });
+
     return (
       <div className="map-wrapper">
         <div
@@ -265,22 +237,16 @@ class Map2d extends Component {
           <MapBomb bomb={this.state.bomb} />
         </div>
         <KillFeed messageBus={this.props.messageBus} />
+        
         {this.state.hasLower && (
-          <button
-            className={`map-button layer-toggle ${
-              this.state.layer === "_lower" ? "lower-active" : ""
-            }`}
-            onClick={this.toggleLayer.bind(this)}
-          >
+          <button className={`map-button layer-toggle ${this.state.layer === "_lower" ? "lower-active" : ""}`} onClick={this.toggleLayer.bind(this)}>
             <div className="layer-icon">⇅</div>
             <div className="layer-hint">Q</div>
           </button>
         )}
+        
         {this.state.zoom > 1 && (
-          <button
-            className="map-button zoom-reset"
-            onClick={this.resetZoom.bind(this)}
-          >
+          <button className="map-button zoom-reset" onClick={this.resetZoom.bind(this)}>
             <div className="zoom-icon">⌕</div>
             <div className="zoom-hint">W</div>
           </button>

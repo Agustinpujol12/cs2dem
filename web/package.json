@@ -1,5 +1,5 @@
 {
-  "name": "index",
+  "name": "cs2-2d-demo-viewer-web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,6 +7,7 @@
     "axios": "^1.6.0",
     "dotenv": "^16.0.3",
     "google-protobuf": "^3.21.2",
+    "idb-keyval": "^6.2.2",
     "preact-iso": "2.8.1",
     "primereact": "^10.8.2",
     "react": "npm:@preact/compat",
@@ -21,8 +22,10 @@
     "vite": "^7.1.11"
   },
   "scripts": {
+    "dev": "vite",
     "start": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "eslintConfig": {
     "extends": [
