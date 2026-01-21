@@ -1,6 +1,6 @@
-import "./Controls.css"
+import "./Controls.css";
 import { Component } from "react";
-import { MSG_PLAY_CHANGE, MSG_PLAY_ROUND_INCREMENT, MSG_PLAY_SPEED, MSG_PLAY_TOGGLE } from "../constants";
+import { MSG_PLAY_CHANGE, MSG_PLAY_SPEED, MSG_PLAY_TOGGLE } from "../constants";
 
 class Controls extends Component {
   constructor(props) {
@@ -8,70 +8,71 @@ class Controls extends Component {
     this.state = {
       playing: false,
       playingSpeed: 1,
-    }
-    this.messageBus = props.messageBus
+    };
+    this.messageBus = props.messageBus;
+
+    // Escuchar cambios de estado del reproductor
     this.messageBus.listen([MSG_PLAY_CHANGE], function (msg) {
       this.setState({
         playing: msg.playing,
-      })
-    }.bind(this))
+      });
+    }.bind(this));
   }
 
   togglePlay() {
     this.messageBus.emit({
       msgtype: MSG_PLAY_TOGGLE,
-    })
-  }
-
-  playRoundIncrement(inc) {
-    this.messageBus.emit({
-      msgtype: MSG_PLAY_ROUND_INCREMENT,
-      increment: inc,
-    })
+    });
   }
 
   playSpeed(speed) {
     this.setState({
       playingSpeed: speed
-    })
+    });
     this.messageBus.emit({
       msgtype: MSG_PLAY_SPEED,
       speed: speed,
-    })
+    });
   }
 
-  togglePlaySpeed(speed) {
-    if (this.state.playingSpeed === speed) {
-      this.playSpeed(1)
-    } else {
-      this.playSpeed(speed)
-    }
+  // Cicla las velocidades: 1x -> 2x -> 4x -> 1x
+  handleSpeedCycle() {
+    let nextSpeed = 1;
+    if (this.state.playingSpeed === 1) nextSpeed = 2;
+    else if (this.state.playingSpeed === 2) nextSpeed = 4;
+    else nextSpeed = 1;
+    
+    this.playSpeed(nextSpeed);
   }
 
   render() {
-    const playButton = this.state.playing ? String.fromCodePoint(0xe034) : String.fromCodePoint(0xe037)
+    // Iconos de Material Design: 0xe034 (pause), 0xe037 (play_arrow)
+    const playButtonIcon = this.state.playing ? String.fromCodePoint(0xe034) : String.fromCodePoint(0xe037);
 
     return (
       <div className="controls-container">
         <div className="controls-wrapper">
-          <button className="control-button material-icons"
-            onClick={_ => this.playRoundIncrement(-1)}>&#xe045;
+          
+          {/* BOTÓN DE VELOCIDAD (TEXTO X2, X4) */}
+          <button 
+            className={`control-button speed-indicator ${this.state.playingSpeed !== 1 ? "active" : ""}`}
+            onClick={() => this.handleSpeedCycle()}
+          >
+            x{this.state.playingSpeed}
           </button>
-          <button className="control-button play-button material-icons"
-            onClick={_ => this.togglePlay()}>{playButton}
+
+          {/* BOTÓN PLAY / PAUSE */}
+          <button 
+            className="control-button play-button material-icons"
+            onClick={() => this.togglePlay()}
+          >
+            {playButtonIcon}
           </button>
-          <button
-            className={`control-button speed-button material-icons ${this.state.playingSpeed === 4 ? "active" : ""}`}
-            onClick={_ => this.togglePlaySpeed(4)}>
-            &#xe01f;
-          </button>
-          <button className="control-button material-icons"
-            onClick={_ => this.playRoundIncrement(1)}>&#xe044;
-          </button>
+
         </div>
       </div>
-    )
+    );
   }
 }
 
-export default Controls
+export default Controls;

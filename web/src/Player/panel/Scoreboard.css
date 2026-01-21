@@ -50,3 +50,11 @@
   opacity: 0.9;
   letter-spacing: 0.03em;
 }
+
+.team-header-container { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; font-family: 'Segoe UI', sans-serif; text-shadow: 0 2px 5px rgba(0,0,0,0.8); }
+.team-header-container.left { justify-content: flex-start; text-align: left; }
+.team-header-container.right { justify-content: flex-end; text-align: right; }
+.team-name { font-size: 1.4rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: white; }
+.team-score-box { font-size: 2.2rem; font-weight: 900; color: white; line-height: 1; }
+.t-text { color: #e6b022; }
+.ct-text { color: #5dade2; }

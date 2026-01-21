@@ -1,38 +1,49 @@
-.roundNav {
-  width: 7%;
-  margin: 2px;
-  color: var(--BlackColor) !important;
-  border-radius: 4px;
-  font-weight: 600;
-  border: 2px solid transparent;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+.round-nav-strip {
+  display: flex; 
+  gap: 10px; 
+  overflow-x: auto; 
+  padding: 10px;
+  justify-content: center;
+  align-items: center; /* Alinea el divisor con los botones */
+  scrollbar-width: none; 
 }
 
-.roundNav:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+/* ➡️ ESTILO DEL DIVISOR DE CAMBIO DE LADO */
+.round-divider {
+  width: 2px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 0 10px; /* Espacio extra a los lados de la línea */
+  border-radius: 2px;
 }
 
-.roundNav.T {
-  background: linear-gradient(135deg, var(--TColor) 0%, #9f822f 100%);
-}
-
-.roundNav.CT {
-  background: linear-gradient(135deg, var(--CTColor) 0%, #3a7fb8 100%);
-}
-
-.roundNav.active {
-  filter: brightness(1.5);
+.round-btn {
+  background: rgba(30, 33, 36, 0.8);
+  border: 1px solid #3a3d42; 
+  color: #888;
+  width: 32px; 
+  height: 32px; 
+  border-radius: 4px; 
+  font-size: 13px; 
+  cursor: pointer;
+  transition: all 0.2s ease; 
   font-weight: bold;
-  border-color: var(--LightColor);
-  box-shadow: 0 0 12px rgba(204, 186, 124, 0.5);
 }
 
-.round-nav-container {
-  margin: 15px 0;
-  padding: 10px 0;
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 8px;
-  min-height: 104px;
+/* Colores de ganadores y activos (manteniendo tu lógica anterior) */
+.round-btn.T { border-bottom: 3px solid var(--TColor) !important; color: var(--TColor); }
+.round-btn.CT { border-bottom: 3px solid var(--CTColor) !important; color: var(--CTColor); }
+
+.round-btn.T.active {
+  background-color: var(--TColor) !important;
+  color: #000 !important;
+  border-color: var(--TColor) !important;
+  transform: scale(1.1);
+}
+
+.round-btn.CT.active {
+  background-color: var(--CTColor) !important;
+  color: #fff !important;
+  border-color: var(--CTColor) !important;
+  transform: scale(1.1);
 }

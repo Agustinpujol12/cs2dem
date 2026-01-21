@@ -5,81 +5,72 @@ import "./RoundNav.css";
 class RoundNav extends Component {
   constructor(props) {
     super(props);
-    this.state = {
-      rounds: [],
-    };
+    this.state = { rounds: [] };
     this.messageBus = props.messageBus;
-    this.messageBus.listen(
-      [MSG_INIT_ROUNDS],
-      function (msg) {
-        let rounds = [];
-        msg.rounds.forEach((r) => {
-          rounds.push(
-            <Round
-              key={`round${r.roundno}`}
-              winner={r.winner}
-              roundNo={r.roundno}
-              messageBus={this.messageBus}
-            />
-          );
-          if (r.roundno <= 24 && r.roundno % 12 === 0) {
-            rounds.push(<br key={`break${r.roundno}`} />);
-          } else if (r.roundno > 24 && r.roundno % 6 === 0) {
-            rounds.push(<br key={`break${r.roundno}`} />);
-          }
-        });
-        this.setState({
-          rounds: rounds,
-        });
-      }.bind(this)
-    );
-  }
+    
+    this.messageBus.listen([MSG_INIT_ROUNDS], (msg) => {
+      let roundsElements = [];
+      
+      msg.rounds.forEach((r, index) => {
+        const winnerClass = (r.winner === 2 || r.winner === "T") ? "T" : "CT";
+        
+        roundsElements.push(
+          <Round
+            key={`round${r.roundno}`}
+            winner={winnerClass} 
+            roundNo={r.roundno}
+            messageBus={this.messageBus}
+          />
+        );
 
-  render() {
-    return (
-      <div className="round-nav-container">
-        <div className="w3-bar w3-small w3-left-align">{this.state.rounds}</div>
-      </div>
-    );
-  }
-}
-
-export default RoundNav;
-
-class Round extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      active: false,
-    };
-    this.messageBus = props.messageBus;
-    this.messageBus.listen(
-      [MSG_PLAY_ROUND_UPDATE],
-      function (msg) {
-        this.setState({
-          active: msg.round === this.props.roundNo,
-        });
-      }.bind(this)
-    );
-  }
-
-  playRound(round) {
-    this.messageBus.emit({
-      msgtype: MSG_PLAY,
-      round: round,
+        // ➡️ DIVISIÓN TRAS LA RONDA 12
+        if (r.roundno === 12) {
+          roundsElements.push(<div key="divider" className="round-divider"></div>);
+        }
+      });
+      
+      this.setState({ rounds: roundsElements });
     });
   }
 
   render() {
     return (
+      <div className="round-nav-strip">
+        {this.state.rounds}
+      </div>
+    );
+  }
+}
+
+class Round extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { active: false };
+    this.messageBus = props.messageBus;
+    
+    this.messageBus.listen([MSG_PLAY_ROUND_UPDATE], (msg) => {
+      this.setState({ active: msg.round === this.props.roundNo });
+    });
+  }
+
+  playRound(round) {
+    this.setState({ active: true });
+    this.messageBus.emit({ msgtype: MSG_PLAY, round: round });
+  }
+
+  render() {
+    const { winner, roundNo } = this.props;
+    const { active } = this.state;
+
+    return (
       <button
-        className={`w3-button roundNav ${this.props.winner} ${
-          this.state.active ? "active" : ""
-        }`}
-        onClick={(_) => this.playRound(this.props.roundNo)}
+        className={`round-btn ${winner} ${active ? "active" : ""}`}
+        onClick={() => this.playRound(roundNo)}
       >
-        {this.props.roundNo}
+        {roundNo}
       </button>
     );
   }
 }
+
+export default RoundNav;

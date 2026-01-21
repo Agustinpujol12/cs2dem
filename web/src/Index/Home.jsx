@@ -1,155 +1,138 @@
 import { useState, useEffect } from "react";
+import axios from "axios";
+import { clear } from 'idb-keyval';
 import "./Home.css";
-import Uploader from "./Uploader/Uploader";
-import faceitIcon from "../assets/faceit_icon.svg";
-import chromeBadge from "../assets/extension_chrome_badge.png";
-import firefoxBadge from "../assets/extension_firefox_badge.png";
-import githubIcon from "../assets/github_icon.svg";
+
+// ☁️ TU CLOUDFLARE
+const CLOUDFLARE_URL = "https://pub-6aca6add705b46cc8d8bbe3f1fdf6076.r2.dev/";
+
+// Lista de mapas para los botones de arriba
+const MAP_POOL = ["Mirage", "Inferno", "Nuke", "Ancient", "Anubis", "Overpass", "Dust2", "Train"];
 
 export function Home() {
-  const [isVideoLoaded, setIsVideoLoaded] = useState(false);
+  const [matches, setMatches] = useState([]); 
+  const [loading, setLoading] = useState(true);
+  const [filterMap, setFilterMap] = useState("ALL"); // Filtro seleccionado
 
+  // 1. CARGAR DATOS AL INICIAR
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsVideoLoaded(true);
-    }, 500);
-
-    return () => clearTimeout(timer);
+    // Agregamos ?t=... para evitar caché vieja del JSON
+    axios.get(CLOUDFLARE_URL + "partidos.json?t=" + Date.now())
+      .then(response => {
+        setMatches(response.data);
+        setLoading(false);
+      })
+      .catch(error => {
+        console.error("Error cargando lista:", error);
+        setLoading(false);
+      });
   }, []);
 
+  // 2. FUNCIÓN PARA BORRAR CACHÉ
+  const handleClearCache = async () => {
+    if (window.confirm("¿Estás seguro? Se borrarán las demos descargadas de tu PC para liberar espacio.")) {
+      try {
+        await clear();
+        alert("♻️ Espacio liberado correctamente.");
+      } catch (e) {
+        alert("Error al intentar borrar la caché.");
+      }
+    }
+  };
+
+  // 3. LÓGICA DE FILTRADO
+  const displayedMatches = filterMap === "ALL" 
+    ? matches 
+    : matches.filter(m => m.map.toLowerCase() === filterMap.toLowerCase());
+
   return (
-    <div className="App">
-      {/* Hero Section with Background Image */}
-      <section className="hero-section">
-        <div className="hero-image-container">
-          <div className="hero-overlay"></div>
+    <div className="dashboard-container">
+      
+      {/* --- BARRA SUPERIOR (FILTROS) --- */}
+      <div className="control-bar">
+        <div className="filter-group">
+          {/* Botón TODOS */}
+          <button 
+            className={`filter-btn ${filterMap === "ALL" ? "active" : ""}`}
+            onClick={() => setFilterMap("ALL")}
+          >
+            TODOS
+          </button>
+          
+          {/* Botones de Mapas */}
+          {MAP_POOL.map(mapName => (
+            <button 
+              key={mapName}
+              className={`filter-btn ${filterMap === mapName ? "active" : ""}`}
+              onClick={() => setFilterMap(mapName)}
+            >
+              {mapName}
+            </button>
+          ))}
         </div>
 
-        <div className="hero-content">
-          <div className="w3-container">
-            <h1>Counter-Strike 2D Replay</h1>
-            <p>Analyze CS matches in 2D</p>
+        {/* Botón Limpiar Espacio */}
+        <button className="btn-cache" onClick={handleClearCache} title="Borrar demos del disco">
+          🗑️ Borrar Caché
+        </button>
+      </div>
+
+      {/* --- LISTA DE PARTIDOS --- */}
+      {loading ? (
+        <div className="loading-msg">Cargando biblioteca de demos...</div>
+      ) : (
+        <div className="matches-table">
+          
+          {/* Encabezados de Columna */}
+          <div className="table-header">
+            <div>Fecha</div>
+            <div>Mapa</div>
+            <div>Matchup</div>
+            <div>Ver</div>
           </div>
-        </div>
-      </section>
 
-      {/* Main Content Area */}
-      <section className="main-content">
-        <div className="w3-container">
-          <div className="content-wrapper">
-            {/* Upload Section */}
-            <div className="upload-section">
-              <h2>Play The Demo</h2>
-              <Uploader />
-            </div>
-
-            {/* Bottom Sections */}
-            <div className="bottom-sections">
-              {/* Faceit Extension Section */}
-              <div className="links-section">
-                <div className="links-container">
-                  <h2>
-                    <img
-                      src={faceitIcon}
-                      alt="Faceit Icon"
-                      className="faceit-icon"
-                      width="24"
-                      height="24"
-                    />
-                    <span>Faceit Extension</span>
-                  </h2>
-                  <div className="tool-buttons">
-                    <a
-                      href="https://chromewebstore.google.com/detail/faceit-2d-replay/kagfmemgilamfeoljmajifkbhfglebdb"
-                      className="tool-btn chrome-btn"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <img
-                        src={chromeBadge}
-                        alt="Chrome Extension Badge"
-                        className="tool-badge"
-                      />
-                    </a>
-
-                    <a
-                      href="https://addons.mozilla.org/en-US/firefox/addon/faceit-2d-replay/"
-                      className="tool-btn firefox-btn"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <img
-                        src={firefoxBadge}
-                        alt="Firefox Add-on Badge"
-                        className="tool-badge"
-                      />
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              {/* Open-Source Section */}
-              <div className="open-source-section">
-                <div className="links-container">
-                  <h2>
-                    <span>Open-Source</span>
-                  </h2>
-                  <div className="tool-buttons">
-                    <a
-                      href="https://github.com/sparkoo/csgo-2d-demo-viewer"
-                      className="tool-btn github-btn"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <img
-                        src={githubIcon}
-                        alt="GitHub Icon"
-                        className="github-icon"
-                        width="24"
-                        height="24"
-                      />
-                      GitHub Repository
-                    </a>
-                  </div>
-                </div>
+          {/* Filas */}
+          {displayedMatches.map((match) => (
+            <div 
+              key={match.id} 
+              // Esto asigna el color del borde automáticamente según el mapa
+              className={`match-row map-${match.map.toLowerCase()}`}
+            >
+              {/* Fecha */}
+              <div className="cell-date">{match.date}</div>
+              
+              {/* Mapa */}
+              <div className="cell-map">{match.map}</div>
+              
+              {/* Título */}
+              <div className="cell-title">{match.title}</div>
+              
+              {/* Botón */}
+              <div>
+                {match.filename ? (
+                  <a 
+                    href={`/player?demourl=${CLOUDFLARE_URL}${match.filename}`}
+                    className="btn-play"
+                  >
+                    ▶ PLAY
+                  </a>
+                ) : (
+                  <span style={{color:'#444', fontSize:'0.7rem', display:'block', textAlign:'center'}}>
+                    SUBIENDO
+                  </span>
+                )}
               </div>
             </div>
-          </div>
-        </div>
-      </section>
+          ))}
 
-      {/* Footer */}
-      <footer className="site-footer">
-        <div className="w3-container">
-          <div className="footer-content">
-            <div className="footer-copyright">
-              <a
-                href="https://sparko.cz"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                © {new Date().getFullYear()} sparko
-              </a>
+          {/* Mensaje vacío */}
+          {displayedMatches.length === 0 && (
+            <div style={{textAlign:'center', padding:'40px', color:'#555'}}>
+              No hay partidos registrados en {filterMap}.
             </div>
-            <div className="footer-links">
-              <a
-                href="https://github.com/sparkoo/csgo-2d-demo-viewer"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <img
-                  src={githubIcon}
-                  alt="GitHub Icon"
-                  className="github-icon"
-                  width="20"
-                  height="20"
-                />
-                <span>GitHub</span>
-              </a>
-            </div>
-          </div>
+          )}
         </div>
-      </footer>
+      )}
     </div>
   );
 }

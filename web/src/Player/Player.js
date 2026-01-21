@@ -16,18 +16,15 @@ const defaultInterval = 16;
 class Player {
   constructor(playerBus, loaderBus) {
     this.rounds = [];
-
     this.loading = true;
-
     this.playing = false;
     this.currentTickI = 0;
     this.playingRoundI = 0;
-
     this.player = {};
     this.interval = defaultInterval;
-
     this.messageBus = playerBus;
 
+    // --- ESCUCHA DE CARGA (LOADER) ---
     loaderBus.listen(
       [4, 5, 6],
       function (msg) {
@@ -47,6 +44,7 @@ class Player {
       }.bind(this)
     );
 
+    // --- ESCUCHA DE COMANDOS DEL USUARIO ---
     this.messageBus.listen(
       [
         MSG_PLAY,
@@ -64,6 +62,7 @@ class Player {
               this.play();
             }
             break;
+
           case MSG_PLAY_TOGGLE:
             if (this.playing) {
               this.stop();
@@ -71,23 +70,33 @@ class Player {
               this.play();
             }
             break;
+
           case MSG_PLAY_ROUND_INCREMENT:
             this.playRound(this.playingRoundI + msg.increment + 1);
             break;
+
           case MSG_PLAY_SPEED:
             this.stop();
             this.interval = defaultInterval / msg.speed;
             this.play();
-            // console.log(this.interval)
             break;
+
           case MSG_PROGRESS_MOVE:
-            this.stop();
+            // OPTIMIZACIÓN: Quitamos el this.stop() para que el movimiento sea fluido
             let round = this.rounds[this.playingRoundI];
+            if (!round) return;
+
+            // Calculamos el tick destino basado en el progreso (0 a 1)
             this.currentTickI = Math.round(
-              round.ticksList.length * msg.progress
+              (round.ticksList.length - 1) * msg.progress
             );
-            this.playTick(round.ticksList[this.currentTickI]);
+            
+            // Forzamos la ejecución del tick para que la vista previa se actualice al arrastrar
+            if (round.ticksList[this.currentTickI]) {
+              this.playTick(round.ticksList[this.currentTickI]);
+            }
             break;
+
           default:
             console.log("unknown message [Player.js]", msg);
         }
@@ -140,8 +149,6 @@ class Player {
   play() {
     this.switchPlaying(true);
     let round = this.rounds[this.playingRoundI];
-    // handleScoreUpdate(round.TeamState)
-    // this.highlightActiveRound(this.playingRoundI)
     clearInterval(this.player);
     this.player = setInterval(
       function () {
@@ -156,7 +163,10 @@ class Player {
           clearInterval(this.player);
           return;
         }
+        
         this.playTick(round.ticksList[this.currentTickI]);
+        
+        // Emitir progreso a la UI
         this.messageBus.emit({
           msgtype: MSG_PLAY_ROUND_PROGRESS,
           progress: this.currentTickI / round.ticksList.length,

@@ -8,49 +8,55 @@ class Scoreboard extends Component {
     this.state = {
       TName: "Terrorists",
       TScore: 0,
-      CTName: "Counter Terrorists",
+      CTName: "Counter-Terrorists",
       CTScore: 0,
     }
-    props.messageBus.listen([4, 5], function (msg) {
-      // console.log(msg)
+    
+    // Escuchar actualizaciones (Nombres de equipos y Scores)
+    props.messageBus.listen([4, 5], (msg) => {
       this.setState({
         TName: msg.init.tname,
         CTName: msg.init.ctname,
       })
-    }.bind(this))
+    })
 
-    props.messageBus.listen([MSG_TEAMSTATE_UPDATE], function (msg) {
+    props.messageBus.listen([MSG_TEAMSTATE_UPDATE], (msg) => {
       this.setState({
         TName: msg.teamstate.tname,
         TScore: msg.teamstate.tscore,
         CTName: msg.teamstate.ctname,
         CTScore: msg.teamstate.ctscore,
       })
-    }.bind(this))
+    })
   }
 
   render() {
-    return (
-        <div className="scoreboard-container">
-          <div className="scoreboard-scores">
-            <div className="score-display">
-              <h2 className="score-number T">{this.state.TScore}</h2>
-            </div>
-            <div className="score-display">
-              <h2 className="score-number CT">{this.state.CTScore}</h2>
-            </div>
-          </div>
-          <div className="scoreboard-teams">
-            <div className="score-display">
-              <h3 className="team-name T">{this.state.TName}</h3>
-            </div>
-            <div className="score-display">
-              <h3 className="team-name CT">{this.state.CTName}</h3>
-            </div>
-          </div>
+    // MODO IZQUIERDA (Terroristas)
+    if (this.props.team === "T") {
+      return (
+        <div className="team-header-container left">
+           <div className="team-info-box">
+              <span className="team-name t-text">{this.state.TName}</span>
+           </div>
+           <div className="team-score-box">{this.state.TScore}</div>
         </div>
-    );
+      );
+    }
+
+    // MODO DERECHA (Counter-Terrorists)
+    if (this.props.team === "CT") {
+      return (
+        <div className="team-header-container right">
+           <div className="team-score-box">{this.state.CTScore}</div>
+           <div className="team-info-box">
+              <span className="team-name ct-text">{this.state.CTName}</span>
+           </div>
+        </div>
+      );
+    }
+
+    return null;
   }
 }
 
-export default Scoreboard
+export default Scoreboard;

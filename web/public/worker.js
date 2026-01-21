@@ -1,4 +1,5 @@
-importScripts("wasm/wasm_exec.js");
+// AGREGUÉ LA BARRA AL PRINCIPIO AQUÍ 👇
+importScripts("/wasm/wasm_exec.js");
 
 onmessage = (event) => {
   console.log("received event: ", event);
@@ -9,8 +10,6 @@ onmessage = (event) => {
     globalThis.wasmParseDemo(filename, demoData, async function (data) {
       if (data instanceof Uint8Array) {
         postMessage(data);
-        // const msg = proto.Message.deserializeBinary(data).toObject()
-        // messageBus.emit(msg)
       } else {
         console.log(
           "[message] text data received from server, this is weird. We're using protobufs ?!?!?",
@@ -25,7 +24,8 @@ onmessage = (event) => {
 async function loadWasm() {
   const go = new globalThis.Go();
   await WebAssembly.instantiateStreaming(
-    fetch("/wasm/csdemoparser.wasm"),
+    // CORREGIDO EL NOMBRE DEL ARCHIVO AQUÍ 👇
+    fetch("/wasm/main.wasm"),
     go.importObject
   ).then((result) => {
     go.run(result.instance);
